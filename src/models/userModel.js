@@ -1,16 +1,17 @@
 const db = require("../config/db");
 
-const createUser = async (name, email, password) => {
-  const [result] = await db.query(
-    "INSERT INTO users (name, email, password) VALUES (?, ?, ?)",
-    [name, email, password]
-  );
-  return result.insertId;
-};
-
-const findByEmail = async (email) => {
+exports.findByEmail = async (email) => {
   const [rows] = await db.query("SELECT * FROM users WHERE email = ?", [email]);
   return rows[0];
 };
 
-module.exports = { createUser, findByEmail };
+exports.createUser = async (name, email, password, image) => {
+  const [result] = await db.query(
+    "INSERT INTO users (name, email, password, image) VALUES (?, ?, ?, ?)",
+    [name, email, password, image]
+  );
+  return result.insertId;
+};
+
+
+

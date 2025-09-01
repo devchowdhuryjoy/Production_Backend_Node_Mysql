@@ -5,6 +5,7 @@ const User = require("../models/userModel");
 exports.register = async (req, res, next) => {
   try {
     const { name, email, password } = req.body;
+    const image = req.file ? req.file.filename : null; // image from multer
 
     if (!name || !email || !password) {
       return res.status(400).json({ message: "All fields required" });
@@ -14,9 +15,9 @@ exports.register = async (req, res, next) => {
     if (existing) return res.status(400).json({ message: "User already exists" });
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const userId = await User.createUser(name, email, hashedPassword);
+    const userId = await User.createUser(name, email, hashedPassword, image);
 
-    res.status(201).json({ message: "User created", userId });
+    res.status(201).json({ message: "User created", userId, image });
   } catch (err) {
     next(err);
   }
@@ -34,7 +35,7 @@ exports.login = async (req, res, next) => {
 
     const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: "1d" });
 
-    res.json({ message: "Login successful", token });
+    res.json({ message: "Login successful", token, image: user.image });
   } catch (err) {
     next(err);
   }
